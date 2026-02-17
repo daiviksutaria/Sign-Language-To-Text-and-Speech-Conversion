@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Language To Text and Speech Conversion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier', monospace;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .video-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .video-container {
+            position: relative;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        #videoFeed {
+            width: 480px;
+            height: 360px;
+            object-fit: contain;
+        }
+
+        .hand-sketch-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hand-sketch-container {
+            border: 3px solid #764ba2;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            background: white;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        #handSketch {
+            width: 400px;
+            height: 400px;
+            object-fit: contain;
+        }
+
+        .info-panel {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #333;
+            min-width: 140px;
+        }
+
+        .info-value {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .sentence-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sentence-display {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 60px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            word-wrap: break-word;
+            margin-bottom: 20px;
+        }
+
+        .suggestions-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .suggestions-title {
+            color: #dc3545;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .suggestions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .suggestion-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .suggestion-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .controls-section {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .speak-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+            color: white;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            border-radius: 20px;
+            background: #28a745;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-indicator.offline {
+            background: #dc3545;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            #videoFeed, #handSketch {
+                width: 100%;
+                max-width: 400px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .controls-section {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤟 Sign Language To Text and Speech Conversion</h1>
+            <div class="status-indicator" id="statusIndicator">● Live</div>
+        </div>
+
+        <div class="main-content">
+            <div class="video-section">
+                <h3 style="color: #333; margin-bottom: 15px;">📹 Live Camera Feed</h3>
+                <div class="video-container">
+                    <img id="videoFeed" src="{{ url_for('video_feed') }}" alt="Video Feed">
+                </div>
+            </div>
+
+            <div class="hand-sketch-section">
+                <h3 style="color: #333; margin-bottom: 15px;">✋ Sign Language Reference</h3>
+                <div class="hand-sketch-container">
+                    <img id="handSketch" src="{{ url_for('static', filename='sign.jpg') }}" alt="Sign Language Reference Chart">
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-row">
+                <span class="info-label">Current Character:</span>
+                <span class="info-value" id="currentSymbol">-</span>
+            </div>
+        </div>
+
+        <div class="sentence-section">
+            <h3 style="color: #333; margin-bottom: 15px;">📝 Recognized Sentence</h3>
+            <div class="sentence-display" id="sentenceDisplay">Ready to recognize sign language...</div>
+        </div>
+
+        <div class="suggestions-section">
+            <h3 class="suggestions-title">💡 Word Suggestions</h3>
+            <div class="suggestions-grid">
+                <button class="suggestion-btn" id="suggestion1" onclick="selectSuggestion(1)">-</button>
+                <button class="suggestion-btn" id="suggestion2" onclick="selectSuggestion(2)">-</button>
+                <button class="suggestion-btn" id="suggestion3" onclick="selectSuggestion(3)">-</button>
+                <button class="suggestion-btn" id="suggestion4" onclick="selectSuggestion(4)">-</button>
+            </div>
+        </div>
+
+        <div class="controls-section">
+            <button class="control-btn speak-btn" onclick="speakText()">
+                🔊 Speak
+                <span id="speakLoading" class="loading" style="display: none;"></span>
+            </button>
+            <button class="control-btn clear-btn" onclick="clearText()">
+                🗑️ Clear
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let isProcessing = false;
+        let lastUpdateTime = 0;
+
+        // Update predictions every 100ms
+        setInterval(updatePredictions, 100);
+
+        function updatePredictions() {
+            if (isProcessing) return;
+            
+            const now = Date.now();
+            if (now - lastUpdateTime < 100) return; // Throttle requests
+            
+            isProcessing = true;
+            lastUpdateTime = now;
+
+            fetch('/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    console.error('Prediction error:', data.error);
+                    document.getElementById('statusIndicator').textContent = '● Error';
+                    document.getElementById('statusIndicator').className = 'status-indicator offline';
+                    return;
+                }
+
+                // Update UI elements
+                document.getElementById('currentSymbol').textContent = data.current_symbol || '-';
+                document.getElementById('sentenceDisplay').textContent = data.sentence || 'Ready to recognize sign language...';
+                
+                // Update suggestions
+                document.getElementById('suggestion1').textContent = data.word1 || '-';
+                document.getElementById('suggestion2').textContent = data.word2 || '-';
+                document.getElementById('suggestion3').textContent = data.word3 || '-';
+                document.getElementById('suggestion4').textContent = data.word4 || '-';
+
+                // Static sign language reference chart is displayed - no dynamic updates needed
+
+                // Update status
+                document.getElementById('statusIndicator').textContent = data.hand_detected ? '● Hand Detected' : '● Live';
+                document.getElementById('statusIndicator').className = 'status-indicator';
+            })
+            .catch(error => {
+                console.error('Network error:', error);
+                document.getElementById('statusIndicator').textContent = '● Offline';
+                document.getElementById('statusIndicator').className = 'status-indicator offline';
+            })
+            .finally(() => {
+                isProcessing = false;
+            });
+        }
+
+        function speakText() {
+            const speakBtn = document.querySelector('.speak-btn');
+            const loadingIndicator = document.getElementById('speakLoading');
+            const sentence = document.getElementById('sentenceDisplay').textContent;
+            
+            if (!sentence || sentence === 'Ready to recognize sign language...') {
+                alert('No text to speak!');
+                return;
+            }
+
+            speakBtn.disabled = true;
+            loadingIndicator.style.display = 'inline-block';
+
+            fetch('/speak', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ text: sentence })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Speech error: ' + data.error);
+                } else {
+                    // Auto-enable button after 3 seconds (estimated speech time)
+                    setTimeout(() => {
+                        speakBtn.disabled = false;
+                        loadingIndicator.style.display = 'none';
+                    }, 3000);
+                }
+            })
+            .catch(error => {
+                console.error('Speech error:', error);
+                alert('Failed to speak text');
+            })
+            .finally(() => {
+                setTimeout(() => {
+                    speakBtn.disabled = false;
+                    loadingIndicator.style.display = 'none';
+                }, 3000);
+            });
+        }
+
+        function clearText() {
+            if (confirm('Are you sure you want to clear the sentence?')) {
+                fetch('/clear', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        alert('Clear error: ' + data.error);
+                    } else {
+                        // Update UI immediately
+                        document.getElementById('sentenceDisplay').textContent = 'Ready to recognize sign language...';
+                        document.getElementById('suggestion1').textContent = '-';
+                        document.getElementById('suggestion2').textContent = '-';
+                        document.getElementById('suggestion3').textContent = '-';
+                        document.getElementById('suggestion4').textContent = '-';
+                    }
+                })
+                .catch(error => {
+                    console.error('Clear error:', error);
+                    alert('Failed to clear text');
+                });
+            }
+        }
+
+        function selectSuggestion(num) {
+            const suggestionElement = document.getElementById('suggestion' + num);
+            const suggestion = suggestionElement.textContent;
+            
+            if (!suggestion || suggestion === '-') {
+                return;
+            }
+
+            fetch('/select_word', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ suggestion: suggestion })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Selection error: ' + data.error);
+                } else {
+                    // Update sentence display
+                    document.getElementById('sentenceDisplay').textContent = data.sentence || 'Ready to recognize sign language...';
+                }
+            })
+            .catch(error => {
+                console.error('Selection error:', error);
+                alert('Failed to select suggestion');
+            });
+        }
+
+        // Handle video feed errors
+        document.getElementById('videoFeed').onerror = function() {
+            document.getElementById('statusIndicator').textContent = '● Camera Error';
+            document.getElementById('statusIndicator').className = 'status-indicator offline';
+        };
+
+        // Show loading state initially
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.getElementById('statusIndicator').textContent = '● Live';
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

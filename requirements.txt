@@ -1,0 +1,9 @@
+flask
+opencv-python
+numpy
+pillow
+pyttsx3
+keras
+tensorflow
+cvzone
+pyenchant
